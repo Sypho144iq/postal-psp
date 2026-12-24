@@ -84,6 +84,8 @@ extern int16_t rspSetSoundOutMode(				// Returns 0 if successfull, non-zero othe
         return -1;
     }
 
+    desired.freq = lSampleRate;
+
     // Fragment sizes I used for Serious Sam...seem to work well...
     if (desired.freq <= 11025)
         desired.samples = 512;
@@ -102,7 +104,10 @@ extern int16_t rspSetSoundOutMode(				// Returns 0 if successfull, non-zero othe
     desired.samples = 2048;
 #endif
 
-    desired.freq = lSampleRate;
+#ifdef __PSP__
+    desired.samples = 1024;
+#endif
+
     desired.channels = lChannels;
     desired.callback = sdl_audio_callback;
     desired.userdata = (void *) callback;
@@ -121,13 +126,24 @@ extern int16_t rspSetSoundOutMode(				// Returns 0 if successfull, non-zero othe
             return BLU_ERR_NO_DEVICE;
     }
 
+#ifdef __PSP__
+    extern "C" void psp_log(const char* fmt, ...);
+    psp_log("rspSetSoundOutMode(%d Hz, %d bit, %d ch, %d samples)", (int)desired.freq, (int)lBitsPerSample, (int)desired.channels, (int)desired.samples);
+#endif
+
     if (SDL_OpenAudio(&desired, NULL) == -1)
     {
+#ifdef __PSP__
+		psp_log("SDL_OpenAudio FAILED: %s", SDL_GetError());
+#endif
 		TRACE("rspSetSoundOutMode(): SDL_OpenAudio failed: %s.\n", SDL_GetError());
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
         return BLU_ERR_NO_DEVICE;
     }
 
+#ifdef __PSP__
+    psp_log("SDL_OpenAudio OK");
+#endif
     SDL_PauseAudio(0);
 
     audio_opened = true;

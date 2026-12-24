@@ -57,9 +57,13 @@ vita2d_pgf* credits_font = nullptr;
 #define PSP_SCR_HEIGHT (272)
 
 static unsigned int __attribute__((aligned(16))) psp_dlist[65536];
+static Uint32 __attribute__((aligned(16))) psp_clut[256];
 static void* psp_vram_draw = (void*)0;
 static void* psp_vram_disp = (void*)(512 * 272 * 4);
 static bool psp_gu_inited = false;
+static unsigned int psp_frame_count = 0;
+
+extern "C" void psp_log(const char* fmt, ...);
 
 struct PSP_Vertex
 {
@@ -81,8 +85,14 @@ static void psp_init_gu(void)
     sceGuDepthRange(65535, 0);
     sceGuScissor(0, 0, PSP_SCR_WIDTH, PSP_SCR_HEIGHT);
     sceGuEnable(GU_SCISSOR_TEST);
+    sceGuDisable(GU_DEPTH_TEST);
+    sceGuDisable(GU_CULL_FACE);
+    sceGuDisable(GU_ALPHA_TEST);
+    sceGuDisable(GU_BLEND);
     sceGuFrontFace(GU_CW);
     sceGuEnable(GU_TEXTURE_2D);
+    sceGuTexWrap(GU_CLAMP, GU_CLAMP);
+    sceGuClearColor(0xFF000000);
     sceGuClear(GU_COLOR_BUFFER_BIT | GU_DEPTH_BUFFER_BIT);
     sceGuFinish();
     sceGuSync(0, 0);
@@ -90,6 +100,7 @@ static void psp_init_gu(void)
     sceDisplayWaitVblankStart();
     sceGuDisplay(GU_TRUE);
     psp_gu_inited = true;
+    psp_log("psp_init_gu() OK");
 }
 #endif
 
@@ -540,8 +551,8 @@ extern int16_t rspGetVideoMode(
     SET(psWidth, FramebufferWidth);
     SET(psHeight, FramebufferHeight);
     SET(psDeviceDepth, 8);
-    SET(psDeviceHeight, FramebufferWidth);
-    SET(psDeviceWidth, FramebufferHeight);
+    SET(psDeviceWidth, FramebufferWidth);
+    SET(psDeviceHeight, FramebufferHeight);
 
     return 0;
 }
@@ -745,7 +756,14 @@ extern int16_t rspSetVideoMode(	// Returns 0 if successfull, non-zero otherwise
         {
             PalettedTexturePointer = (Uint8*)malloc(FramebufferWidth * FramebufferHeight * sizeof(Uint8));
         }
+        if (!PalettedTexturePointer)
+        {
+            psp_log("rspSetVideoMode: FAILED to alloc framebuffer!");
+            return -1;
+        }
         SDL_memset(PalettedTexturePointer, '\0', FramebufferWidth * FramebufferHeight * sizeof(Uint8));
+        psp_log("rspSetVideoMode OK: %dx%d ptr=%p", FramebufferWidth, FramebufferHeight, PalettedTexturePointer);
+        return 0;
 #else
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
@@ -1002,17 +1020,29 @@ extern void rspPresentFrame(void)
 	
 	vita2d_swap_buffers();
 #elif defined(__PSP__)
-	sceKernelDcacheWritebackRange(apeApp, 256 * sizeof(ArgbColor));
+	if (!PalettedTexturePointer || !psp_gu_inited) return;
+
+	for (int i = 0; i < 256; i++)
+	{
+		psp_clut[i] = ((Uint32)apeApp[i].a << 24) |
+		              ((Uint32)apeApp[i].b << 16) |
+		              ((Uint32)apeApp[i].g << 8)  |
+		              ((Uint32)apeApp[i].r);
+	}
+	sceKernelDcacheWritebackRange(psp_clut, sizeof(psp_clut));
 	sceKernelDcacheWritebackRange(PalettedTexturePointer, FramebufferWidth * FramebufferHeight);
 
 	sceGuStart(GU_DIRECT, psp_dlist);
+	sceGuClearColor(0xFF000000);
+	sceGuClear(GU_COLOR_BUFFER_BIT);
 
 	sceGuClutMode(GU_PSM_8888, 0, 0xff, 0);
-	sceGuClutLoad(32, apeApp);
+	sceGuClutLoad(32, psp_clut);
 
 	sceGuTexMode(GU_PSM_T8, 0, 0, 0);
 	sceGuTexFilter(GU_LINEAR, GU_LINEAR);
 	sceGuTexFunc(GU_TFX_REPLACE, GU_TCC_RGB);
+	sceGuTexWrap(GU_CLAMP, GU_CLAMP);
 
 	// Slice 1: Left 512x480 -> Screen 0..384, 0..272
 	sceGuTexImage(0, 512, 512, 640, PalettedTexturePointer);
@@ -1037,6 +1067,10 @@ extern void rspPresentFrame(void)
 
 	sceDisplayWaitVblankStart();
 	sceGuSwapBuffers();
+
+	psp_frame_count++;
+	if (psp_frame_count == 1 || psp_frame_count == 10 || (psp_frame_count % 300) == 0)
+		psp_log("rspPresentFrame #%u", psp_frame_count);
 #else
 	// !!! FIXME: I imagine this is not fast. Maybe keep the dirty rect code at least?
     ASSERT(sizeof (apeApp[0]) == sizeof (Uint32));

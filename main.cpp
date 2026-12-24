@@ -163,10 +163,26 @@ int _newlib_heap_size_user = 192 * 1024 * 1024;
 #include <pspkernel.h>
 #include <psppower.h>
 #include <pspdisplay.h>
+#include <pspdebug.h>
+#include <stdarg.h>
+#include <unistd.h>
 
 PSP_MODULE_INFO("POSTAL", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
 PSP_HEAP_SIZE_KB(-1024);
+
+extern "C" void psp_log(const char* fmt, ...)
+{
+    FILE* f = fopen("postal_log.txt", "a");
+    if (!f) return;
+    va_list ap;
+    va_start(ap, fmt);
+    vfprintf(f, fmt, ap);
+    va_end(ap);
+    fputc('\n', f);
+    fflush(f);
+    fclose(f);
+}
 
 static int psp_exit_callback(int arg1, int arg2, void *common)
 {
@@ -818,6 +834,13 @@ int main(int argc, char **argv)
 	psp_setup_callbacks();
 	scePowerSetClockFrequency(333, 333, 166);
 	sceIoMkdir("savegame", 0777);
+	{
+		FILE* f = fopen("postal_log.txt", "w");
+		if (f) { fprintf(f, "=== POSTAL PSP BOOT ===\n"); fclose(f); }
+		char cwd[256] = {0};
+		getcwd(cwd, sizeof(cwd) - 1);
+		psp_log("main() start, cwd=%s, pref=%s", cwd, g_pszPrefFileName);
+	}
 #endif
 	
 	int16_t sResult = 0;
@@ -846,6 +869,9 @@ int main(int argc, char **argv)
 	RPrefs prefs;
 	if (prefs.Open(g_pszPrefFileName, "rt") == 0)
 		{
+#ifdef __PSP__
+		psp_log("prefs.Open OK");
+#endif
 		// Get video preferences
 		int16_t sDeviceWidth;
 		int16_t sDeviceHeight;
@@ -878,6 +904,9 @@ int main(int argc, char **argv)
 			//---------------------------------------------------------------------------
 			if (rspInitBlue() == 0)
 				{
+#ifdef __PSP__
+				psp_log("rspInitBlue OK");
+#endif
 
 // Turn on profile (if enabled via macro)
 rspProfileOn();
@@ -909,6 +938,9 @@ rspSetProfileOutput("profile.out");
 					sUseCurrentDeviceDimensions,	// In:  1 to use current video area.
 					sDeviceWidth,						// In:  Desired video hardware width.
 					sDeviceHeight);					// In:  Desired video hardware height.
+#ifdef __PSP__
+				psp_log("SetupVideo returned %d", (int)sResult);
+#endif
 
 				if (sResult == 0)
 					{
@@ -1066,6 +1098,9 @@ rspSetProfileOutput("profile.out");
 
 					if (sResult == 0)
 						{
+#ifdef __PSP__
+						psp_log("Audio OK, entering TheGame()");
+#endif
 
 						//------------------------------------------------------------
 						// Run the game
@@ -1076,6 +1111,9 @@ rspSetProfileOutput("profile.out");
 
 						// Run the game
 						TheGame();
+#ifdef __PSP__
+						psp_log("TheGame() returned");
+#endif
 
 						// Restore system cursor
 						rspShowMouseCursor();

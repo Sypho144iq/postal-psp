@@ -85,6 +85,11 @@ int16_t rspInitBlue(void)
 		TRACE("SDL_Init() failed: %s.\n", SDL_GetError());
 		sRes = -1;
 	}
+#else
+	if (SDL_Init(SDL_INIT_TIMER) == -1)
+	{
+		TRACE("SDL_Init(SDL_INIT_TIMER) failed: %s.\n", SDL_GetError());
+	}
 #endif
 
 

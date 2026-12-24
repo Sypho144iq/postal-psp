@@ -21,6 +21,12 @@
 #include "Blue.h"
 #include "../cyan.h"
 
+#ifdef __PSP__
+extern "C" void psp_log(const char* fmt, ...);
+#include <pspdebug.h>
+#include <pspkernel.h>
+#endif
+
 #ifndef __PSP__
 extern SDL_Window *sdlWindow;
 #endif
@@ -44,7 +50,14 @@ extern int16_t rspMsgBox(	// Returns RSP_MB_RET_*.  See switch statement below.
 	va_end(varp);
 
 #ifdef __PSP__
+    psp_log("rspMsgBox [%s]: %s", pszTitle ? pszTitle : "", szOutput);
     fprintf(stderr, "rspMsgBox [%s]: %s\n", pszTitle ? pszTitle : "", szOutput);
+    if ((usFlags & RSP_MB_ICN_MASK) == RSP_MB_ICN_STOP)
+    {
+        pspDebugScreenInit();
+        pspDebugScreenPrintf("POSTAL PSP ERROR\n[%s]\n\n%s\n", pszTitle ? pszTitle : "Error", szOutput);
+        sceKernelDelayThread(5000000);
+    }
     switch (usFlags & RSP_MB_BUT_MASK)
     {
         case RSP_MB_BUT_OK:
