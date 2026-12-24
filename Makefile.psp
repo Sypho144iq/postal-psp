@@ -207,7 +207,7 @@ ASFLAGS = $(CFLAGS)
 
 LIBDIR =
 LDFLAGS =
-LIBS = -lSDL -lpspgu -lpspgum -lpspctrl -lpsprtc -lpspaudio -lpsppower -lpsphprm -lm -lstdc++
+LIBS = -lSDL -lpspirkeyb -lpspgu -lpspgum -lpspctrl -lpsprtc -lpspaudio -lpsppower -lpsphprm -lm -lstdc++
 
 EXTRA_TARGETS = EBOOT.PBP
 PSP_EBOOT_TITLE = POSTAL (1997)
