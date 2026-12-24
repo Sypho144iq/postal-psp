@@ -21,7 +21,9 @@
 #include "Blue.h"
 #include "../cyan.h"
 
+#ifndef __PSP__
 extern SDL_Window *sdlWindow;
+#endif
 extern SDL_Surface *sdlShadowSurface;
 extern int sdlWindowWidth;
 extern int sdlWindowHeight;
@@ -41,6 +43,24 @@ extern int16_t rspMsgBox(	// Returns RSP_MB_RET_*.  See switch statement below.
 	// Done with var arguments.
 	va_end(varp);
 
+#ifdef __PSP__
+    fprintf(stderr, "rspMsgBox [%s]: %s\n", pszTitle ? pszTitle : "", szOutput);
+    switch (usFlags & RSP_MB_BUT_MASK)
+    {
+        case RSP_MB_BUT_OK:
+        case RSP_MB_BUT_OKCANCEL:
+            return RSP_MB_RET_OK;
+        case RSP_MB_BUT_ABORTRETRYIGNORE:
+            return RSP_MB_RET_IGNORE;
+        case RSP_MB_BUT_YESNOCANCEL:
+        case RSP_MB_BUT_YESNO:
+            return RSP_MB_RET_YES;
+        case RSP_MB_BUT_RETRYCANCEL:
+            return RSP_MB_RET_CANCEL;
+        default:
+            return RSP_MB_RET_OK;
+    }
+#else
     SDL_MessageBoxData data;
     SDL_zero(data);
 
@@ -133,6 +153,7 @@ extern int16_t rspMsgBox(	// Returns RSP_MB_RET_*.  See switch statement below.
     int button = 0;
     const int rc = SDL_ShowMessageBox(&data, &button);
     return (rc == 0) ? button : -1;
+#endif
 }
 
 
