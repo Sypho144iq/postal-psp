@@ -372,7 +372,7 @@ inline void _BLiT(PIXSIZE* pSrc,PIXSIZE* pDst,int32_t lSrcPitch, int32_t lDstPit
 inline void _BLiT_MA(uint8_t* pSrc,uint8_t* pDst,int32_t lSrcPitch, int32_t lDstPitch,
 						int16_t sHeight,int16_t	sWidth)
 	{
-#ifdef __ARM_NEON__
+#if defined(__ARM_NEON__) || defined(__PSP__)
 	while (sHeight--)
 		{
 		memcpy(pDst, pSrc, sWidth);
@@ -845,9 +845,9 @@ int16_t	rspBlit(RImage* pimSrc,RImage* pimDst,int16_t sSrcX,int16_t sSrcY,int16_
 	U8* pSrc = pimSrc->m_pData + sSrcX + pimSrc->m_lPitch * sSrcY;
 	U8* pDst = pimDst->m_pData + sDstX + pimDst->m_lPitch * sDstY;
 	
-	// Determine Byte Alignment:
-	int16_t sAlign = sSrcX | sDstX | sW | 
-		(int16_t)( ABS(pimSrc->m_lPitch) | ABS(pimDst->m_lPitch) );
+	// Determine Byte Alignment (include actual pointer addresses for MIPS/ARM strict alignment):
+	uintptr_t sAlign = (uintptr_t)pSrc | (uintptr_t)pDst | (uintptr_t)sW |
+		(uintptr_t)ABS(pimSrc->m_lPitch) | (uintptr_t)ABS(pimDst->m_lPitch);
 
 	// Do the rect copy as fast as possible!
 	// we are passing the width in BYTES!
@@ -1135,7 +1135,8 @@ int16_t rspRect(U32 color,RImage* pimDst,int16_t sX,int16_t sY,int16_t sW,int16_
 	
 	// Determine Byte Alignment:
 	// sX and sByteW are in BYTES!
-	int16_t sAlign = sX | sByteW | (int16_t)( ABS(pimDst->m_lPitch) );
+	// Determine Byte Alignment (include actual pointer address for MIPS/ARM strict alignment):
+	uintptr_t sAlign = (uintptr_t)pDst | (uintptr_t)sByteW | (uintptr_t)ABS(pimDst->m_lPitch);
 
 	// Do the draw rect as fast as possible!
 	if ( (sAlign & 3) == 0)	
