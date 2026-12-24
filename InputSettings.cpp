@@ -343,6 +343,31 @@ int16_t CInputSettings::LoadPrefs(
 			}
 		}
 
+#ifdef __PSP__
+	// Disable mouse input on PSP so phantom (0,0) coords don't pull aim.
+	m_sUseMouse = FALSE;
+	m_sUseNewMouse = FALSE;
+	m_sUseJoy = TRUE;
+
+	// If an unadapted PC/Xbox POSTAL.INI profile is present (e.g. Fire=RT,
+	// NextLevel=B, Suicide=Y), apply PSP Layout 1 automatically so face buttons
+	// can aim/fire in 8 directions without triggering NextLevel or Suicide.
+	if (m_asPlayJoyButtons[Fire] == RSP_JOY_BUT_17
+		|| m_asPlayJoyButtons[NextMap] == RSP_JOY_BUT_2
+		|| m_asPlayJoyButtons[Suicide] == RSP_JOY_BUT_4)
+		{
+		for (i = 0; i < NumInputFunctions; i++)
+			m_asPlayJoyButtons[i] = 0;
+
+		m_asPlayJoyButtons[Fire]       = RSP_JOY_BUT_11; // R trigger (RB)
+		m_asPlayJoyButtons[Duck]       = RSP_JOY_BUT_10; // L trigger (LB)
+		m_asPlayJoyButtons[Execute]    = RSP_JOY_BUT_12; // D-Pad Up
+		m_asPlayJoyButtons[Rejuvenate] = RSP_JOY_BUT_13; // D-Pad Down
+		m_asPlayJoyButtons[PrevWeapon] = RSP_JOY_BUT_14; // D-Pad Left
+		m_asPlayJoyButtons[NextWeapon] = RSP_JOY_BUT_15; // D-Pad Right
+		}
+#endif
+
 	if (!sResult)
 		{
 		if (pPrefs->IsError())

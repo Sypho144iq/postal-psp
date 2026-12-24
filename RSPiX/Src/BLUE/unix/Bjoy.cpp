@@ -299,8 +299,18 @@ extern void rspUpdateJoy(int16_t sJoy)
 #if defined(ALLOW_TWINSTICK)
         ms_ajsCurr[sJoy].axis_MoveLeftRight = axisX;
         ms_ajsCurr[sJoy].axis_MoveUpDown = axisY;
-        ms_ajsCurr[sJoy].axis_FireLeftRight = 0;
-        ms_ajsCurr[sJoy].axis_FireUpDown = 0;
+
+        // PSP Layout 1: Face buttons act as 8-direction twin-stick aim + fire.
+        // GetDudeFireAngle() is only queried during gameplay, so menu navigation
+        // via u32Buttons (Cross=confirm, Circle=back, D-Pad=move) stays intact.
+        int fx = 0;
+        int fy = 0;
+        if (pad.Buttons & PSP_CTRL_SQUARE)   fx -= 32767;
+        if (pad.Buttons & PSP_CTRL_CIRCLE)   fx += 32767;
+        if (pad.Buttons & PSP_CTRL_TRIANGLE) fy -= 32767;
+        if (pad.Buttons & PSP_CTRL_CROSS)    fy += 32767;
+        ms_ajsCurr[sJoy].axis_FireLeftRight = (Sint16)fx;
+        ms_ajsCurr[sJoy].axis_FireUpDown = (Sint16)fy;
 #endif
 
         if (axisX > 16384)  ms_ajsCurr[sJoy].u32Axes |= RSP_JOY_X_POS;
