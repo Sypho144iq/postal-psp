@@ -37,6 +37,10 @@
 #include "SDL.h"
 #include "Blue.h"
 
+#ifdef __PSP__
+extern "C" void psp_log(const char* fmt, ...);
+#endif
+
 // Only set value if not NULL.
 #define SET(ptr, val)		( ((ptr) != NULL) ? *(ptr) = (val) : 0)
 
@@ -127,7 +131,6 @@ extern int16_t rspSetSoundOutMode(				// Returns 0 if successfull, non-zero othe
     }
 
 #ifdef __PSP__
-    extern "C" void psp_log(const char* fmt, ...);
     psp_log("rspSetSoundOutMode(%d Hz, %d bit, %d ch, %d samples)", (int)desired.freq, (int)lBitsPerSample, (int)desired.channels, (int)desired.samples);
 #endif
 
