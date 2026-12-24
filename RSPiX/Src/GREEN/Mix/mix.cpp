@@ -170,6 +170,11 @@
 	#include "mix.h"
 #endif // PATHS_IN_INCLUDES
 
+#ifdef __PSP__
+extern "C" void psp_audio_lock(void);
+extern "C" void psp_audio_unlock(void);
+#endif
+
 
 //////////////////////////////////////////////////////////////////////////////
 // Macros.
@@ -804,6 +809,9 @@ int16_t RMix::Start(RMixCall mcUser, uintptr_t ulUser,
 	ASSERT(m_sOpen == TRUE);
 	ASSERT(mcUser	!= NULL);
 
+#ifdef __PSP__
+	psp_audio_lock();
+#endif
 	// Add to active list . . .
 	if (ms_listActive.Add(this) == 0)
 		{
@@ -851,6 +859,9 @@ int16_t RMix::Start(RMixCall mcUser, uintptr_t ulUser,
 		TRACE("Start(): Unable to add to active list.\n");
 		sRes = -1;
 		}
+#ifdef __PSP__
+	psp_audio_unlock();
+#endif
 
 	return sRes;
 	}
@@ -865,6 +876,9 @@ int16_t RMix::Suspend(void)
 	{
 	int16_t	sRes	= 0;	// Assume success.
 
+#ifdef __PSP__
+	psp_audio_lock();
+#endif
 	if (m_sActive == TRUE)
 		{
 		// Let callback know this channel is suspending.
@@ -874,6 +888,9 @@ int16_t RMix::Suspend(void)
 		// Finish now, now.
 		ChannelFinished();
 		}
+#ifdef __PSP__
+	psp_audio_unlock();
+#endif
 
 	return sRes;
 	}
@@ -952,6 +969,9 @@ int16_t RMix::SuspendAll(void)	// Returns 0 on success.
 	{
 	int16_t	sRes	= 0;	// Assume success.
 
+#ifdef __PSP__
+	psp_audio_lock();
+#endif
 	RMix*	pmix		= ms_listActive.GetHead();
 	while (pmix != NULL)
 		{
@@ -962,6 +982,9 @@ int16_t RMix::SuspendAll(void)	// Returns 0 on success.
 
 		pmix	= ms_listActive.GetNext();
 		}
+#ifdef __PSP__
+	psp_audio_unlock();
+#endif
 
 	return sRes;
 	}

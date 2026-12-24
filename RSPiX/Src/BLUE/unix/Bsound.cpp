@@ -45,12 +45,27 @@ extern "C" void psp_log(const char* fmt, ...);
 #define SET(ptr, val)		( ((ptr) != NULL) ? *(ptr) = (val) : 0)
 
 static uint32_t callback_data = 0;
+static volatile int g_psp_in_audio_cb = 0;
+
+extern "C" void psp_audio_lock(void)
+{
+    if (!g_psp_in_audio_cb)
+        SDL_LockAudio();
+}
+
+extern "C" void psp_audio_unlock(void)
+{
+    if (!g_psp_in_audio_cb)
+        SDL_UnlockAudio();
+}
 
 static void sdl_audio_callback(void *userdata, Uint8 *stream, int len)
 {
+    g_psp_in_audio_cb = 1;
     RSP_SND_CALLBACK callback = (RSP_SND_CALLBACK) userdata;
     SDL_memset(stream, '\0', len);
     callback(stream, len, 0, &callback_data);
+    g_psp_in_audio_cb = 0;
 }
 
 static bool audio_opened = false;

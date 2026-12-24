@@ -3311,9 +3311,16 @@ extern void Game_StartChallengeGame(	// Returns nothing.
 // Callback for the Main Menu init/kill.
 //
 ////////////////////////////////////////////////////////////////////////////////
+#ifdef __PSP__
+extern "C" void psp_log(const char* fmt, ...);
+#endif
+
 extern void Game_InitMainMenu(	// Returns nothing.
 	int16_t sInit)						// In:  TRUE, if initializing; FALSE, if killing.
 	{
+#ifdef __PSP__
+	psp_log("Game_InitMainMenu(%d)", (int)sInit);
+#endif
 	// If initializing the menu . . .
 	if (sInit)
 		{

@@ -169,6 +169,7 @@ int _newlib_heap_size_user = 192 * 1024 * 1024;
 
 PSP_MODULE_INFO("POSTAL", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(THREAD_ATTR_USER | THREAD_ATTR_VFPU);
+PSP_MAIN_THREAD_STACK_SIZE_KB(512);
 PSP_HEAP_SIZE_KB(-1024);
 
 extern "C" void psp_log(const char* fmt, ...)
@@ -1153,6 +1154,10 @@ rspProfileOff();
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszPrefOpenError);
 		}
 
+#ifdef __PSP__
+    psp_log("main() exiting cleanly via sceKernelExitGame()");
+    sceKernelExitGame();
+#endif
     return 0;
 	}
 

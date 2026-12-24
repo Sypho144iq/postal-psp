@@ -157,6 +157,10 @@
 //////////////////////////////////////////////////////////////////////////////
 #include "menu.h"
 
+#ifdef __PSP__
+extern "C" void psp_log(const char* fmt, ...);
+#endif
+
 //////////////////////////////////////////////////////////////////////////////
 // Module specific macros.
 //////////////////////////////////////////////////////////////////////////////
@@ -545,9 +549,15 @@ extern int16_t StartMenu(				// Returns 0 on success.
 											// calls.
 	{
 	int16_t	sRes	= 0;	// Assume success.
+#ifdef __PSP__
+	psp_log("StartMenu enter pmenu=%p id=%u", (void*)pmenu, pmenu ? (unsigned)pmenu->u32Id : 0u);
+#endif
 
 	// End any existing menu.
 	StopMenu();
+#ifdef __PSP__
+	psp_log("StartMenu after StopMenu");
+#endif
 
 	// If there is a new menu . . .
 	if (pmenu != NULL)
@@ -1438,15 +1448,21 @@ extern void DoMenuInput(		// Returns nothing.
 			ms_sCancel		= FALSE;
 			}
 
-		if (sChooseCurrent != FALSE)
+		if (sChooseCurrent != FALSE && ms_sCurItem >= 0 && ms_sCurItem < ms_sNumMenuItems)
 			{
 			bool	bAcceptChoice	= true;
+#ifdef __PSP__
+			psp_log("DoMenuInput choose item=%d menu_id=%u next=%p", (int)ms_sCurItem, ms_pmenu ? (unsigned)ms_pmenu->u32Id : 0u, (void*)ms_pmenu->ami[ms_sCurItem].pmenu);
+#endif
 
 			// If there is a callback . . .
 			if (ms_pmenu->menucallbacks.fnChoice != NULL)
 				{
 				// See if callback will allow this choice . . .
 				bAcceptChoice = (*(ms_pmenu->menucallbacks.fnChoice))(ms_pmenu, ms_sCurItem);
+#ifdef __PSP__
+				psp_log("DoMenuInput fnChoice returned %d", (int)bAcceptChoice);
+#endif
 				}
 
 			// If choice is still okay . . .
@@ -1484,6 +1500,9 @@ extern void DoMenuInput(		// Returns nothing.
 					// If there is a menu . . .
 					if (pmenuNext != NULL)
 						{
+#ifdef __PSP__
+						psp_log("DoMenuInput -> StartMenu(next=%p)", (void*)pmenuNext);
+#endif
 						// Start the new menu.
 						StartMenu(pmenuNext, ms_presmgr, ms_pimComposite);
 						}
@@ -1543,6 +1562,9 @@ extern int16_t StopMenu(void)		// Returns 0 on success.
 	// If we have a current menu . . .
 	if (ms_pmenu != NULL)
 		{
+#ifdef __PSP__
+		psp_log("StopMenu enter id=%u", (unsigned)ms_pmenu->u32Id);
+#endif
 		// Clean up.
 
 		// Destroy any dynamic dlg data.
@@ -1592,8 +1614,14 @@ extern int16_t StopMenu(void)		// Returns 0 on success.
 		// If there's a callback . . .
 		if (ms_pmenu->menucallbacks.fnInit != NULL)
 			{
+#ifdef __PSP__
+			psp_log("StopMenu calling fnInit(FALSE)");
+#endif
 			// Let the callback know we're cleaning up.
 			(*ms_pmenu->menucallbacks.fnInit)(ms_pmenu, FALSE);
+#ifdef __PSP__
+			psp_log("StopMenu fnInit(FALSE) done");
+#endif
 			}
 
 		// Clear current menu pointer.
