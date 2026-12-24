@@ -365,6 +365,11 @@ int16_t CInputSettings::LoadPrefs(
 		m_asPlayJoyButtons[Revive]     = RSP_JOY_BUT_13; // D-Pad Down
 		m_asPlayJoyButtons[PrevWeapon] = RSP_JOY_BUT_14; // D-Pad Left
 		m_asPlayJoyButtons[NextWeapon] = RSP_JOY_BUT_15; // D-Pad Right
+		m_asPlayJoyButtons[NextMap]    = RSP_JOY_BUT_5;  // Select (Back)
+		}
+	else if (m_asPlayJoyButtons[NextMap] == 0)
+		{
+		m_asPlayJoyButtons[NextMap]    = RSP_JOY_BUT_5;  // Select (Back)
 		}
 #endif
 
