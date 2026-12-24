@@ -1279,6 +1279,9 @@ Done:
 			{
 			// Show and activate msg box and children.
 			ms_msgbox.SetVisible(TRUE);
+#ifdef __PSP__
+			psp_log("StartMenu OK id=%u", (unsigned)pmenu->u32Id);
+#endif
 			}
 		}
 
