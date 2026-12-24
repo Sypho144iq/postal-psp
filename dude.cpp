@@ -3122,8 +3122,10 @@ if (!demoCompat)
 		// Setup firing
 		if (m_bJoyFire)
 		{
+#ifndef __PSP__
 			// Say we're firing our weapon
 			input |= INPUT_FIRE;
+#endif
 
 			// Then point in the correct direction
 			m_dRot = m_dJoyFireAngle;

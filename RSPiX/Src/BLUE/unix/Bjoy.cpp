@@ -297,20 +297,25 @@ extern void rspUpdateJoy(int16_t sJoy)
         Sint16 axisY = (Sint16)(ly * 256);
 
 #if defined(ALLOW_TWINSTICK)
-        ms_ajsCurr[sJoy].axis_MoveLeftRight = axisX;
-        ms_ajsCurr[sJoy].axis_MoveUpDown = axisY;
+        // PSP Layout: Face buttons move in 8 directions (normalized on diagonals),
+        // Analog Nub aims freely in 360 degrees (firing is triggered separately via R).
+        // u32Buttons stays untouched so menus still use Cross/Circle/D-Pad normally.
+        int mx = 0;
+        int my = 0;
+        if (pad.Buttons & PSP_CTRL_SQUARE)   mx -= 32767;
+        if (pad.Buttons & PSP_CTRL_CIRCLE)   mx += 32767;
+        if (pad.Buttons & PSP_CTRL_TRIANGLE) my -= 32767;
+        if (pad.Buttons & PSP_CTRL_CROSS)    my += 32767;
+        if (mx != 0 && my != 0)
+        {
+            mx = (mx * 23170) / 32767;
+            my = (my * 23170) / 32767;
+        }
 
-        // PSP Layout 1: Face buttons act as 8-direction twin-stick aim + fire.
-        // GetDudeFireAngle() is only queried during gameplay, so menu navigation
-        // via u32Buttons (Cross=confirm, Circle=back, D-Pad=move) stays intact.
-        int fx = 0;
-        int fy = 0;
-        if (pad.Buttons & PSP_CTRL_SQUARE)   fx -= 32767;
-        if (pad.Buttons & PSP_CTRL_CIRCLE)   fx += 32767;
-        if (pad.Buttons & PSP_CTRL_TRIANGLE) fy -= 32767;
-        if (pad.Buttons & PSP_CTRL_CROSS)    fy += 32767;
-        ms_ajsCurr[sJoy].axis_FireLeftRight = (Sint16)fx;
-        ms_ajsCurr[sJoy].axis_FireUpDown = (Sint16)fy;
+        ms_ajsCurr[sJoy].axis_MoveLeftRight = (Sint16)mx;
+        ms_ajsCurr[sJoy].axis_MoveUpDown = (Sint16)my;
+        ms_ajsCurr[sJoy].axis_FireLeftRight = axisX;
+        ms_ajsCurr[sJoy].axis_FireUpDown = axisY;
 #endif
 
         if (axisX > 16384)  ms_ajsCurr[sJoy].u32Axes |= RSP_JOY_X_POS;
