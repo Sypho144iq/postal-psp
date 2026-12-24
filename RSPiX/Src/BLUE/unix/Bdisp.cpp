@@ -1089,13 +1089,21 @@ extern void rspPresentFrame(void)
 #endif
 
     static Uint32 lastframeticks = 0;
+#ifdef __PSP__
+    const Uint32 now = (Uint32)rspGetMilliseconds();
+#else
     const Uint32 now = SDL_GetTicks();
+#endif
 
     if ((lastframeticks) && (lastframeticks <= now))
     {
         const Uint32 elapsed = (now - lastframeticks);
         if (elapsed <= 5)  // going WAY too fast, maybe OpenGL (and/or no vsync)?
+#ifdef __PSP__
+            sceKernelDelayThread((16 - elapsed) * 1000);
+#else
             SDL_Delay(16 - elapsed);  // try to get closer to 60fps.
+#endif
     }
 
     lastframeticks = now;
@@ -1451,7 +1459,7 @@ extern void rspLockPaletteEntries(
 
 	while (sCount-- > 0)
 		{
-		*psLock	= TRUE;
+		*psLock++	= TRUE;
 		}
 	}
 
@@ -1467,7 +1475,7 @@ extern void rspUnlockPaletteEntries(
 
 	while (sCount-- > 0)
 		{
-		*psLock	= FALSE;
+		*psLock++	= FALSE;
 		}
 
 	// Never ever ever unlock these.

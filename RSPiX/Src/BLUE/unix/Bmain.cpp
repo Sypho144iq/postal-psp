@@ -65,6 +65,7 @@ static int16_t ms_sQuit = 0;
 extern void Disp_Init(void);
 extern void Key_Init(void);
 extern void Joy_Init(void);
+extern void Time_Init(void);
 
 int16_t rspInitBlue(void)
 	{
@@ -93,6 +94,7 @@ int16_t rspInitBlue(void)
 #endif
 
 
+	Time_Init();
 	Disp_Init();
     Key_Init();
     Joy_Init();

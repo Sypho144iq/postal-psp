@@ -49,8 +49,13 @@ extern int wideScreenWidth;
 #define MAIN_SCREEN_PAGES			1
 #define MAIN_SCREEN_SCALING		0
 
+#ifdef __PSP__
+#define MAIN_WINDOW_WIDTH			640
+#define MAIN_WINDOW_HEIGHT			480
+#else
 #define MAIN_WINDOW_WIDTH			960
 #define MAIN_WINDOW_HEIGHT			544
+#endif
 
 // This is our default mode.
 #define MAIN_AUDIO_RATE				11025

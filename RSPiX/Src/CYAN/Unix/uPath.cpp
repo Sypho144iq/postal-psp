@@ -160,7 +160,11 @@ extern int16_t rspGetTempPath(			// Returns 0 on success, non-zero otherwise
 	ASSERT(pszPath != NULL);
 	ASSERT(sMaxPathLen > 0);
 
+#ifdef __PSP__
+    strncpy(pszPath, ".", sMaxPathLen);
+#else
     strncpy(pszPath, "/tmp", sMaxPathLen);
+#endif
     pszPath[sMaxPathLen-1] = 0;
 	return 0;
 	}

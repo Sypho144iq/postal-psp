@@ -335,7 +335,7 @@ int16_t CGameSettings::LoadPrefs(
 	int16_t sResult = 0;
 
 	pPrefs->GetVal("Paths", "CD", "", m_pszCDPath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszCDPath, ".");
 #endif
 
@@ -350,7 +350,7 @@ int16_t CGameSettings::LoadPrefs(
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszBadCDPath_s_s, "CD", "Paths");
 
 	pPrefs->GetVal("Paths", "HD", "", m_pszHDPath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszHDPath, ".");
 #endif
 #if defined(PSP2)
@@ -363,7 +363,7 @@ int16_t CGameSettings::LoadPrefs(
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszBadPath_s_s, "HD", "Paths");
 
 	pPrefs->GetVal("Paths", "VD", "", m_pszVDPath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszVDPath, ".");
 #endif
 #if defined(PSP2)
@@ -376,7 +376,7 @@ int16_t CGameSettings::LoadPrefs(
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszBadPath_s_s, "VD", "Paths");
 
 	pPrefs->GetVal("Paths", "Sound", "", m_pszSoundPath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszSoundPath, ".");
 #endif
 #if defined(PSP2)
@@ -389,7 +389,7 @@ int16_t CGameSettings::LoadPrefs(
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszBadPath_s_s, "Sound", "Paths");
 
 	pPrefs->GetVal("Paths", "Game", "", m_pszGamePath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszGamePath, ".");
 #endif
 #if defined(PSP2)
@@ -402,7 +402,7 @@ int16_t CGameSettings::LoadPrefs(
 		rspMsgBox(RSP_MB_ICN_STOP | RSP_MB_BUT_OK, g_pszCriticalErrorTitle, g_pszBadPath_s_s, "Game", "Paths");
 
 	pPrefs->GetVal("Paths", "Hoods", "", m_pszHoodsPath);
-#if defined(PANDORA) || defined(ODROID) || defined(SWITCH)
+#if defined(PANDORA) || defined(ODROID) || defined(SWITCH) || defined(__PSP__)
 	strcpy(m_pszHoodsPath, ".");
 #endif
 #if defined(PSP2)

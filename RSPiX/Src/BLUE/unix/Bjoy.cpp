@@ -225,10 +225,10 @@ extern void GetDudeVelocity(double* d_Velocity, double* d_Angle)
 	Sint16 axis_MoveLeftRight = ms_ajsCurr[0].axis_MoveLeftRight;
 
 	*d_Velocity = sqrt(pow(axis_MoveUpDown, 2) + pow(axis_MoveLeftRight, 2)) / 32768.f;
-	if (axis_MoveLeftRight != 0)
+	if (axis_MoveLeftRight != 0 || axis_MoveUpDown != 0)
 		*d_Angle = GetStickAngle(axis_MoveLeftRight, axis_MoveUpDown);
 	else
-		*d_Angle = 0.f; //!! FIXME
+		*d_Angle = 0.f;
 
 	//TRACE("DudeVel X%i Y%i Vel %f Angle %f\n", (int)axis_MoveLeftRight, (int)axis_MoveUpDown, *d_Velocity, *d_Angle);
 }
@@ -242,10 +242,8 @@ extern bool GetDudeFireAngle(double* d_Angle)
 	Sint16 axis_FireLeftRight = ms_ajsCurr[0].axis_FireLeftRight;
 
 
-	if (axis_FireLeftRight != 0)
+	if (axis_FireLeftRight != 0 || axis_FireUpDown != 0)
 		*d_Angle = GetStickAngle(axis_FireLeftRight, axis_FireUpDown);
-	else if (axis_FireUpDown != 0)
-		*d_Angle = 0.f; //!! FIXME
 	else
 	{
 		//TRACE("DudeFire FALSE X%i Y%i", (int)axis_FireLeftRight, (int)axis_FireUpDown);
@@ -266,7 +264,7 @@ extern bool GetDudeFireAngle(double* d_Angle)
 extern void rspUpdateJoy(int16_t sJoy)
 	{
 #ifdef __PSP__
-        if (sJoy >= NUM_JOYSTICKS)
+        if (sJoy < 0 || sJoy >= NUM_JOYSTICKS)
             return;
 
         SDL_memcpy(&ms_ajsPrev[sJoy], &ms_ajsCurr[sJoy], sizeof (JoyState));
@@ -391,6 +389,7 @@ extern void rspGetJoyState(
 										// An RSP_JOY_?_NEG bit set indicates the ? axis is negative.
 										// If neither is set for ? axis, that axis is 0.
 	{
+	if (sJoy < 0 || sJoy >= NUM_JOYSTICKS) { SET(pu32Buttons, 0); SET(pu32Axes, 0); return; }
 	SET(pu32Buttons,	ms_ajsCurr[sJoy].u32Buttons);
 	SET(pu32Axes,		ms_ajsCurr[sJoy].u32Axes);
 	}
@@ -411,6 +410,7 @@ extern void rspGetJoyPrevState(
 										// An RSP_JOY_?_NEG bit set indicates the ? axis is negative.
 										// If neither is set for ? axis, that axis is 0.
 	{
+	if (sJoy < 0 || sJoy >= NUM_JOYSTICKS) { SET(pu32Buttons, 0); SET(pu32Axes, 0); return; }
 	SET(pu32Buttons,	ms_ajsPrev[sJoy].u32Buttons);
 	SET(pu32Axes,		ms_ajsPrev[sJoy].u32Axes);
 	}

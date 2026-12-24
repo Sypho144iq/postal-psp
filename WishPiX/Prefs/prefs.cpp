@@ -283,10 +283,10 @@ int16_t RPrefs::Read()		// Returns 0 if successfull, non-zero otherwise
 								continue;
 							}
 
-						// Remove newline (if any) from end of line
+						// Remove trailing newline and carriage return (CRLF/LF safe on Unix/PSP)
 						int16_t len = strlen(pszFixedLine);
-						if (pszFixedLine[len - 1] == '\n')
-							pszFixedLine[len - 1] = '\0';
+						while (len > 0 && (pszFixedLine[len - 1] == '\n' || pszFixedLine[len - 1] == '\r'))
+							pszFixedLine[--len] = '\0';
 
 						// Find first non-space char
 						char* pszToken = pszFixedLine;

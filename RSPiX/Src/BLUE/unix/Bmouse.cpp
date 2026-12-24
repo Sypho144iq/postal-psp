@@ -369,11 +369,13 @@ extern void rspClearMouseEvents(void)
 ///////////////////////////////////////////////////////////////////////////////
 extern void rspHideMouseCursor(void)
 	{
-#ifndef __PSP__
 	// Decrement show cursor count.
     if (--ms_sCursorShowLevel < 0)
+	{
+#ifndef __PSP__
 	    SDL_ShowCursor(0);
 #endif
+	}
 	}
 
 //////////////////////////////////////////////////////////////////////////////
@@ -384,11 +386,13 @@ extern void rspHideMouseCursor(void)
 ///////////////////////////////////////////////////////////////////////////////
 extern void rspShowMouseCursor(void)
 	{
-#ifndef __PSP__
 	// Increment show cursor count.
 	if (++ms_sCursorShowLevel >= 0)
+	{
+#ifndef __PSP__
 	    SDL_ShowCursor(1);
 #endif
+	}
 	}
 
 ///////////////////////////////////////////////////////////////////////////////

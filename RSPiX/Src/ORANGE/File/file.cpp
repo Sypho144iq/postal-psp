@@ -469,10 +469,11 @@ extern const char *FindCorrectFile(const char *_pszName, const char *pszMode)
     static bool bail_early = true;
 	
 #ifdef __PSP__
+	if (!pszName) return "";
 	if (pszName[0] == '.' && pszName[1] == '/') {
-		if (pszName[2] == '.' && pszName[3] == '/') sprintf(finalname, "%s", &pszName[4]);
-		else sprintf(finalname, "%s", &pszName[2]);
-	} else sprintf(finalname, "%s", pszName);
+		if (pszName[2] == '.' && pszName[3] == '/') snprintf(finalname, sizeof(finalname), "%s", &pszName[4]);
+		else snprintf(finalname, sizeof(finalname), "%s", &pszName[2]);
+	} else snprintf(finalname, sizeof(finalname), "%s", pszName);
 #elif defined(PSP2)
 	if (pszName[0] == '.' && pszName[1] == '/') {
 		if (pszName[2] == '.' && pszName[3] == '/') sprintf(finalname, "ux0:data/postal/%s", &pszName[4]);

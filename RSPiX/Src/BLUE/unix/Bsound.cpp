@@ -162,7 +162,7 @@ extern int16_t rspGetSoundOutMode(				// Returns 0 if successfull, non-zero othe
 {
     SET(plSampleRate, desired.freq);
     SET(plBitsPerSample, desired.format & 0x00FF);
-    SET(plBitsPerSample, desired.channels);
+    SET(plChannels, desired.channels);
     SET(plCurBufferTime, cur_buf_time);
     SET(plMaxBufferTime, max_buf_time);
     return 0;

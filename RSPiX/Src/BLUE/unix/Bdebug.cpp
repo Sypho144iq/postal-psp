@@ -130,7 +130,11 @@ void rspTrace(char *frmt, ... )
 		{
 		// Attempt to open (Note that we never close this -- the system does).
 		// This will probably show up as a leak.
+#ifdef __PSP__
+		fs	= fopen("postal_log.txt", "a+");
+#else
 		fs	= fopen("ux0:data/postal/TRACE.TXT", "a+");
+#endif
 		if (fs)
 		{
 			 

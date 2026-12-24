@@ -4641,7 +4641,7 @@ int16_t CorrectifyBasePath(								// Returns 0 if successfull, non-zero otherwi
 	int16_t sResult = 0;
 
 
-#ifdef PSP2
+#if defined(PSP2) || defined(__PSP__)
 	strcpy(pszBasePath,"./");
 #else
 	// Make sure they aren't passing an empty string, which should be be left alone
